@@ -2,6 +2,7 @@ const CONFIG = {
   pin: "2025",
   pinHint: "The year i saw u",
   recipientName: "Mh Thila bbh",
+  lockSubtitle: "A MIDNIGHT WISH FROM YOUR LOVE",
   sinhalaTitle: "සුබ උපන්දිනයක් වේවා වස්තූ ! ✨",
   sinhalaMessage:
     "කාලය කොච්චර ගියත්, මගේ ලෝකේ ලස්සනම කතාව ඔයා විතරයි.\nහැමදාම හිනාවෙලා ඉන්න... ඔයාගේ හැම හීනයක්ම හැබෑ වෙන්න ඕනේ.\nසුබම සුබ උපන්දිනයක් මගේ දෝනී! 🥺❤️👀🫂🔒😾🫀",
@@ -76,9 +77,11 @@ const state = {
   particleCtx: null,
   particleViewportW: 0,
   particleViewportH: 0,
+  authDustRafId: null,
 };
 
 const elements = {
+  authAmbient: document.getElementById("auth-ambient"),
   liveStatus: document.getElementById("live-status"),
   liveAlert: document.getElementById("live-alert"),
   stages: {
@@ -157,13 +160,19 @@ function vibrate(pattern) {
 /* ================= Initialization ================= */
 function applyConfig() {
   const name = (CONFIG.recipientName || "").trim();
+  const lockSubtitle = (CONFIG.lockSubtitle || "").trim();
   document.title = name ? `Happy Birthday, ${name}` : "A Birthday Surprise";
 
-  if (name) {
-    const eyebrowText = `FOR ${name.toUpperCase()}`;
-    elements.lockRecipient.textContent = eyebrowText;
+  if (lockSubtitle) {
+    elements.lockRecipient.textContent = lockSubtitle.toUpperCase();
     elements.lockRecipient.hidden = false;
-    elements.cardRecipient.textContent = eyebrowText;
+  } else if (name) {
+    elements.lockRecipient.textContent = `FOR ${name.toUpperCase()}`;
+    elements.lockRecipient.hidden = false;
+  }
+
+  if (name) {
+    elements.cardRecipient.textContent = `FOR ${name.toUpperCase()}`;
     elements.cardRecipient.hidden = false;
   }
 
@@ -243,6 +252,8 @@ async function transitionToStage(nextStage) {
     elements.pinTitle.focus({ preventScroll: true });
     announce("Unlocked. Enter your passcode.");
   } else if (nextStage === "reveal") {
+    stopAuthDustLoop();
+    elements.authAmbient?.classList.add("is-inactive");
     buildMemoryReel();
     requestAnimationFrame(() => {
       initScratchCanvas();
@@ -1308,11 +1319,103 @@ function setupStage3Events() {
   });
 }
 
+/* ================= Auth Stage Drifting Gold Dust ================= */
+function stopAuthDustLoop() {
+  if (state.authDustRafId) {
+    cancelAnimationFrame(state.authDustRafId);
+    state.authDustRafId = null;
+  }
+  state.particles = [];
+  if (state.particleCtx) {
+    state.particleCtx.clearRect(0, 0, state.particleViewportW, state.particleViewportH);
+  }
+}
+
+function startAuthDustLoop() {
+  if (reducedMotionQuery.matches || state.authDustRafId || state.currentStage === "reveal") {
+    return;
+  }
+
+  const dustColors = [
+    "rgba(230, 207, 167,",
+    "rgba(246, 232, 205,",
+    "rgba(255, 250, 240,",
+  ];
+
+  // Seed subtle initial dust motes across the viewport
+  setupParticleCanvasSize();
+  for (let i = 0; i < 14; i += 1) {
+    state.particles.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.16,
+      vy: -(0.14 + Math.random() * 0.28),
+      radius: 0.75 + Math.random() * 1.15,
+      colorPrefix: dustColors[Math.floor(Math.random() * dustColors.length)],
+      alpha: 0.08 + Math.random() * 0.2,
+      decay: 0.0005 + Math.random() * 0.0006,
+      drift: (Math.random() - 0.5) * 0.004,
+      ambient: true,
+    });
+  }
+
+  const renderDust = () => {
+    if (state.currentStage === "reveal" || reducedMotionQuery.matches) {
+      stopAuthDustLoop();
+      return;
+    }
+
+    setupParticleCanvasSize();
+    const ctx = state.particleCtx;
+    if (ctx) {
+      ctx.clearRect(0, 0, state.particleViewportW, state.particleViewportH);
+
+      if (state.particles.length < 18 && Math.random() < 0.09) {
+        state.particles.push({
+          x: Math.random() * window.innerWidth,
+          y: window.innerHeight + 8,
+          vx: (Math.random() - 0.5) * 0.18,
+          vy: -(0.16 + Math.random() * 0.3),
+          radius: 0.75 + Math.random() * 1.15,
+          colorPrefix: dustColors[Math.floor(Math.random() * dustColors.length)],
+          alpha: 0.08 + Math.random() * 0.22,
+          decay: 0.0006 + Math.random() * 0.0006,
+          drift: (Math.random() - 0.5) * 0.005,
+          ambient: true,
+        });
+      }
+
+      for (let i = state.particles.length - 1; i >= 0; i -= 1) {
+        const p = state.particles[i];
+        if (p.alpha <= 0 || p.y < -16) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        p.vx += p.drift;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        const safeAlpha = Math.max(0, p.alpha);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `${p.colorPrefix} ${safeAlpha.toFixed(3)})`;
+        ctx.fill();
+      }
+    }
+
+    state.authDustRafId = requestAnimationFrame(renderDust);
+  };
+
+  state.authDustRafId = requestAnimationFrame(renderDust);
+}
+
 /* ================= Boot ================= */
 function init() {
   applyConfig();
   updateClock();
   setInterval(updateClock, 1000);
+  startAuthDustLoop();
   setupStage1Events();
   setupStage2Events();
   setupStage3Events();

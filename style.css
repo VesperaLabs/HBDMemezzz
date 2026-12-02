@@ -64,13 +64,88 @@ body {
   white-space: nowrap !important;
 }
 
+/* Shared Continuous Luxury Backdrop for Stage 1 & Stage 2 */
+.auth-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--bg-oled);
+  opacity: 1;
+  transition: opacity 0.65s ease-out;
+}
+
+.auth-ambient.is-inactive {
+  opacity: 0;
+}
+
+.auth-ambient__glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.auth-ambient__glow--champagne {
+  inline-size: min(92vw, 34rem);
+  block-size: min(92vw, 34rem);
+  top: -14%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(230, 207, 167, 0.10) 0%, rgba(230, 207, 167, 0.035) 45%, transparent 72%);
+  filter: blur(44px);
+}
+
+.auth-ambient__glow--crimson {
+  inline-size: min(86vw, 30rem);
+  block-size: min(86vw, 30rem);
+  bottom: -16%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(140, 30, 45, 0.08) 0%, rgba(140, 30, 45, 0.025) 48%, transparent 74%);
+  filter: blur(50px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-ambient__glow--champagne {
+    animation: ambient-breathe-top 9s ease-in-out infinite alternate;
+  }
+
+  .auth-ambient__glow--crimson {
+    animation: ambient-breathe-bottom 11s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes ambient-breathe-top {
+  from {
+    opacity: 0.78;
+    transform: translateX(-50%) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+@keyframes ambient-breathe-bottom {
+  from {
+    opacity: 0.72;
+    transform: translateX(-50%) scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(0.95);
+  }
+}
+
 /* App Shell */
 .app-shell {
   position: relative;
+  z-index: 1;
   min-block-size: 100dvh;
   display: grid;
   place-items: center;
-  background-color: var(--bg-oled);
+  background-color: transparent;
 }
 
 /* Stages with spring-like entry/exit transitions */
@@ -135,10 +210,11 @@ body {
 .stage--lockscreen {
   min-block-size: 100dvh;
   justify-content: space-between;
+  gap: 1.35rem;
   padding:
-    max(3.25rem, env(safe-area-inset-top, 0px))
+    max(2.75rem, env(safe-area-inset-top, 0px))
     max(1.5rem, env(safe-area-inset-right, 0px))
-    max(2.75rem, env(safe-area-inset-bottom, 0px))
+    max(2.35rem, env(safe-area-inset-bottom, 0px))
     max(1.5rem, env(safe-area-inset-left, 0px));
 }
 
@@ -147,51 +223,155 @@ body {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
 }
 
 .lock-badge {
-  inline-size: 1.75rem;
-  block-size: 1.75rem;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border-radius: 50%;
+  border: 0.5px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
   display: grid;
   place-items: center;
-  color: var(--champagne-soft);
-  margin-block-end: 0.25rem;
+  color: var(--champagne);
+  margin-block-end: 0.35rem;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14);
 }
 
 .lock-badge svg {
-  inline-size: 1.05rem;
-  block-size: 1.05rem;
+  inline-size: 0.95rem;
+  block-size: 0.95rem;
 }
 
 .lock-clock {
   font-family: var(--font-en);
-  font-size: clamp(4.15rem, 3rem + 5.5vw, 5.25rem);
+  font-size: clamp(4rem, 2.85rem + 5.2vw, 5.1rem);
   font-weight: 200;
   letter-spacing: -0.04em;
   line-height: 0.96;
   font-variant-numeric: tabular-nums;
   color: var(--ivory);
+  background: linear-gradient(180deg, #ffffff 16%, #e6cfa7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 8px 28px rgba(230, 207, 167, 0.12));
 }
 
 .lock-date {
-  margin: 0.25rem 0 0;
+  margin: 0.2rem 0 0;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(1.1rem, 0.98rem + 0.4vw, 1.25rem);
+  font-size: clamp(1.08rem, 0.96rem + 0.4vw, 1.24rem);
   font-weight: 400;
   letter-spacing: 0.03em;
   color: var(--text-secondary);
 }
 
 .lock-recipient {
-  margin: 0.65rem 0 0;
+  margin: 0.55rem 0 0;
   font-family: var(--font-en);
   font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.25em;
   text-transform: uppercase;
   color: var(--champagne);
+}
+
+/* iOS-Style Frosted Glass Notification Card */
+.lock-notification {
+  inline-size: 100%;
+  max-inline-size: 22.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 1.35rem;
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.16),
+    0 20px 48px rgba(0, 0, 0, 0.48);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lock-notification {
+    animation: notif-float 6s ease-in-out infinite;
+  }
+}
+
+@keyframes notif-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+.lock-notif-badge {
+  inline-size: 2.35rem;
+  block-size: 2.35rem;
+  border-radius: 0.72rem;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(230, 207, 167, 0.1);
+  border: 0.5px solid rgba(230, 207, 167, 0.28);
+  color: var(--champagne);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+}
+
+.lock-notif-badge svg {
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+}
+
+.lock-notif-body {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.lock-notif-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lock-notif-title {
+  font-family: var(--font-en);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ivory);
+}
+
+.lock-notif-time {
+  font-family: var(--font-en);
+  font-size: 0.75rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--champagne-soft);
+  flex-shrink: 0;
+}
+
+.lock-notif-preview {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+  text-wrap: pretty;
 }
 
 .biometric-zone {
@@ -328,6 +508,7 @@ body {
   min-block-size: 100dvh;
   justify-content: center;
   gap: 1.2rem;
+  background: transparent;
   padding:
     max(2rem, env(safe-area-inset-top, 0px))
     max(1.5rem, env(safe-area-inset-right, 0px))
@@ -343,6 +524,10 @@ body {
   gap: 0.4rem;
 }
 
+.pin-badge {
+  margin-block-end: 0.15rem;
+}
+
 .pin-eyebrow {
   font-size: 0.6875rem;
   font-weight: 500;
@@ -354,9 +539,9 @@ body {
 .pin-title {
   margin: 0;
   font-family: var(--font-en);
-  font-size: clamp(1.375rem, 1.15rem + 0.9vw, 1.625rem);
+  font-size: clamp(1.45rem, 1.2rem + 0.9vw, 1.75rem);
   font-weight: 300;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   color: var(--ivory);
   text-wrap: balance;
 }
@@ -365,7 +550,7 @@ body {
   margin: 0.1rem 0 0;
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   color: var(--text-secondary);
   max-inline-size: 28ch;
   text-wrap: pretty;
@@ -381,11 +566,13 @@ body {
 }
 
 .pin-dot {
-  inline-size: 0.72rem;
-  block-size: 0.72rem;
+  inline-size: 0.74rem;
+  block-size: 0.74rem;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.36);
-  background: transparent;
+  border: 0.5px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition:
     transform 220ms ease-out,
     background-color 160ms ease-out,
@@ -489,18 +676,23 @@ body {
   font-variant-numeric: tabular-nums;
   display: grid;
   place-items: center;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.14),
+    0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
 .keypad-btn:hover {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(230, 207, 167, 0.3);
 }
 
 .keypad-btn:active {
   transform: scale(0.93);
   background: var(--glass-press);
-  border-color: rgba(230, 207, 167, 0.45);
-  box-shadow: 0 0 22px rgba(230, 207, 167, 0.18);
+  border-color: rgba(230, 207, 167, 0.48);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.2),
+    0 0 24px rgba(230, 207, 167, 0.22);
 }
 
 .keypad-btn--action {
@@ -1139,9 +1331,18 @@ body {
 @media (forced-colors: active) {
   .keypad-btn,
   .biometric-core,
-  .reel-controls-pill {
+  .reel-controls-pill,
+  .lock-notification,
+  .lock-badge,
+  .lock-notif-badge {
     border: 1px solid CanvasText;
     background: Canvas;
+  }
+
+  .lock-clock {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
   }
 
   .progress-ring__track {
