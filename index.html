@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#000000">
+  <title>Happy Birthday, Mh Thila bbh</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Abhaya+Libre:wght@600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@200;300;400;500;600&family=Noto+Sans+Sinhala:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <!-- Centralized live regions for assistive technology announcements -->
+  <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+  <div id="live-alert" class="visually-hidden" aria-live="assertive" aria-atomic="true"></div>
+
+  <main id="app" class="app-shell">
+    <!-- Stage 1: Minimal Edge-to-Edge OLED Lockscreen -->
+    <section id="stage-lockscreen" class="stage stage--lockscreen" aria-labelledby="lock-heading">
+      <div class="lock-header">
+        <div class="lock-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="9" rx="2.5"></rect>
+            <path d="M8.5 11V7.5a3.5 3.5 0 0 1 7 0V11"></path>
+          </svg>
+        </div>
+        <h2 id="lock-heading" class="visually-hidden">Lockscreen Biometric Unlock</h2>
+        <time id="lock-clock" class="lock-clock" datetime="">00:00</time>
+        <p id="lock-date" class="lock-date"></p>
+        <p id="lock-recipient" class="lock-recipient" hidden></p>
+      </div>
+
+      <div class="biometric-zone">
+        <button
+          type="button"
+          id="biometric-btn"
+          class="biometric-btn"
+          aria-label="Touch and hold for 3 seconds to unlock"
+          aria-describedby="biometric-hint"
+        >
+          <svg class="progress-ring" viewBox="0 0 140 140" aria-hidden="true">
+            <circle class="progress-ring__track" cx="70" cy="70" r="62"></circle>
+            <circle
+              id="progress-ring-bar"
+              class="progress-ring__bar"
+              cx="70"
+              cy="70"
+              r="62"
+              transform="rotate(-90 70 70)"
+            ></circle>
+          </svg>
+
+          <span class="biometric-core" aria-hidden="true">
+            <svg class="fingerprint-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">
+              <path d="M32 10c-10.5 0-19 8.2-19 18.5 0 4.5 1.2 8.7 3.2 12.2"></path>
+              <path d="M47.8 40.7c2-3.5 3.2-7.7 3.2-12.2C51 18.2 42.5 10 32 10"></path>
+              <path d="M20.5 47.5c-2.2-4-3.5-8.8-3.5-14 0-8.3 6.7-15 15-15s15 6.7 15 15c0 3.7-.7 7.1-2 10.1"></path>
+              <path d="M26 51.8c-2.5-4.7-4-10.3-4-16.3 0-5.5 4.5-10 10-10s10 4.5 10 10c0 4.8-1.2 9.2-3.3 12.9"></path>
+              <path d="M32 54c-2.6-4.9-4-10.8-4-17.2 0-2.2 1.8-4 4-4s4 1.8 4 4c0 5.4-1 10.3-2.6 14.5"></path>
+              <path d="M32 37.5c0 4.5-.6 8.8-1.6 12.6"></path>
+            </svg>
+          </span>
+        </button>
+
+        <div class="biometric-copy">
+          <p id="biometric-progress-text" class="biometric-progress-text" aria-hidden="true">Hold to unlock</p>
+          <p id="biometric-hint" class="biometric-hint">Touch &amp; hold for 3 seconds</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stage 2: Native iOS-Style Frosted Circular PIN Keypad -->
+    <section id="stage-pin" class="stage stage--pin" aria-labelledby="pin-title" hidden>
+      <div class="pin-header">
+        <span class="pin-eyebrow">Private Access</span>
+        <h2 id="pin-title" class="pin-title">Enter Passcode</h2>
+        <p id="pin-hint" class="pin-hint"></p>
+      </div>
+
+      <div id="pin-dots" class="pin-dots" role="status" aria-label="PIN entry: 0 of 4 digits entered"></div>
+
+      <div class="pin-error-slot">
+        <p id="pin-error" class="pin-error" hidden>
+          <span aria-hidden="true">✕</span>
+          <span>Incorrect passcode</span>
+        </p>
+      </div>
+
+      <div class="keypad" role="group" aria-label="PIN numeric keypad">
+        <button type="button" class="keypad-btn" data-digit="1">1</button>
+        <button type="button" class="keypad-btn" data-digit="2">2</button>
+        <button type="button" class="keypad-btn" data-digit="3">3</button>
+        <button type="button" class="keypad-btn" data-digit="4">4</button>
+        <button type="button" class="keypad-btn" data-digit="5">5</button>
+        <button type="button" class="keypad-btn" data-digit="6">6</button>
+        <button type="button" class="keypad-btn" data-digit="7">7</button>
+        <button type="button" class="keypad-btn" data-digit="8">8</button>
+        <button type="button" class="keypad-btn" data-digit="9">9</button>
+        <button type="button" class="keypad-btn keypad-btn--action" data-action="clear" aria-label="Clear PIN">
+          <span>Clear</span>
+        </button>
+        <button type="button" class="keypad-btn" data-digit="0">0</button>
+        <button type="button" class="keypad-btn keypad-btn--action" data-action="backspace" aria-label="Delete last digit">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 6H9l-6 6 6 6h12a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2Z"></path>
+            <path d="m12 9.5 5 5"></path>
+            <path d="m17 9.5-5 5"></path>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Stage 3: Full-Bleed Cinema Memory Reel + Obsidian Scratch Foil -->
+    <section id="stage-reveal" class="stage stage--reveal" aria-labelledby="card-title" hidden>
+      <div id="reveal-wrapper" class="reveal-wrapper">
+        <article id="birthday-card" class="birthday-card" inert>
+          <!-- Upper/Full-Bleed Memory Reel -->
+          <div id="memory-reel" class="memory-reel" aria-label="Birthday memories photo reel">
+            <div class="reel-bokeh-halo" aria-hidden="true"></div>
+            <div id="reel-bass-layer" class="reel-bass-layer">
+              <div id="reel-slides" class="reel-slides"></div>
+            </div>
+            <div id="reel-drop-flash" class="reel-drop-flash" aria-hidden="true"></div>
+            <div class="reel-vignette" aria-hidden="true"></div>
+            <div id="reel-progress-bars" class="reel-progress-bars" aria-hidden="true"></div>
+          </div>
+
+          <!-- Minimal Monochrome Frosted Floating Audio Pill -->
+          <div id="reel-controls" class="reel-controls-pill" hidden>
+            <button type="button" id="bgm-toggle-btn" class="pill-btn pill-btn--play" aria-label="Pause music">
+              <span class="pill-icon" aria-hidden="true">
+                <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M8 5.5v13l11-6.5-11-6.5z"></path>
+                </svg>
+                <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+                  <rect x="6.5" y="5" width="3.5" height="14" rx="1"></rect>
+                  <rect x="14" y="5" width="3.5" height="14" rx="1"></rect>
+                </svg>
+              </span>
+              <span class="equalizer" aria-hidden="true">
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+                <span class="eq-bar"></span>
+              </span>
+            </button>
+
+            <span class="pill-divider" aria-hidden="true"></span>
+
+            <button type="button" id="bgm-mute-btn" class="pill-btn pill-btn--mute" aria-label="Mute music">
+              <span class="pill-mute-icon" aria-hidden="true">
+                <svg class="icon-vol-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <svg class="icon-vol-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <line x1="22" y1="9" x2="16" y2="15"></line>
+                  <line x1="16" y1="9" x2="22" y2="15"></line>
+                </svg>
+              </span>
+            </button>
+          </div>
+
+          <!-- Bottom Editorial Poem Floating on Pure #000000 -->
+          <div class="card-poem">
+            <p id="card-recipient" class="card-eyebrow" hidden></p>
+            <h1 id="card-title" class="card-title" lang="si"></h1>
+            <p id="card-message" class="card-message" lang="si"></p>
+          </div>
+
+          <audio id="bgm-audio" loop preload="auto"></audio>
+        </article>
+
+        <canvas id="scratch-canvas" class="scratch-canvas" aria-hidden="true"></canvas>
+
+        <!-- Accessible reveal control for keyboard / screen-reader users -->
+        <button type="button" id="accessible-reveal-btn" class="visually-hidden sr-reveal-btn">
+          Reveal birthday card
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+</body>
+</html>
